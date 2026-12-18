@@ -7,6 +7,7 @@ import re
 import sys
 
 import data
+import data_extra
 import figures as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -443,6 +444,7 @@ def prob_html(p):
     no = str(p["no"])
     no_label = f"{int(no):02d}" if no.isdigit() else no
     hw = {2: "二", 3: "三", 4: "四"}.get(p["hw"], str(p["hw"]))
+    hw_word = "加練" if p["hw"] == 5 else f"作業{hw}"
     en = f'<p class="en-q">{p["en"]}</p>' if p.get("en") else ""
     ans = f'<div class="ansbox"><span class="ah">答案</span><div class="av">{p["ans"]}</div></div>' if p.get("ans") else ""
     right = (f'<ol class="qlist">{"".join(qs)}</ol>' if qs else "") + ans
@@ -457,7 +459,7 @@ def prob_html(p):
         f'<article class="prob" id="{p["id"]}" data-id="{p["id"]}">'
         f'<div class="prob-h"><span class="pno">{no_label}</span>'
         f'<div><h3>{p["topic"]}</h3><p>{p["prompt"]}</p>{en}</div>'
-        f'<span class="chip">作業{hw} · {p["tag"]}</span></div>'
+        f'<span class="chip">{hw_word} · {p["tag"]}</span></div>'
         + body + notes + tip +
         f'<details class="sol"><summary>計算過程（老師解析）</summary><ol class="steps">{"".join(steps)}</ol></details>'
         f'<div class="prob-foot"><button class="know">標記：我會了</button></div>'
@@ -485,9 +487,10 @@ def scope_html():
 
 def bank_json():
     items = []
-    for p in data.PROBLEMS:
+    for p in data.PROBLEMS + data_extra.EXTRA:
         for q in p["qs"]:
-            items.append(dict(pid=p["id"], pno=p["no"], hwlabel=("作業三" if p["hw"] == 3 else "作業四"),
+            items.append(dict(pid=p["id"], pno=p["no"],
+                              hwlabel=("作業三" if p["hw"] == 3 else "作業四" if p["hw"] == 4 else "加練"),
                               topic=p["tag"], qn=q["n"], q=q["q"], opts=q["opts"], ans=q["ans"]))
     return json.dumps(items, ensure_ascii=False)
 
@@ -497,14 +500,16 @@ def build():
     hw2 = "".join(prob_html(p) for p in hw2_list)
     hw3 = "".join(prob_html(p) for p in data.HW3)
     hw4 = "".join(prob_html(p) for p in data.HW4)
-    total = len(hw2_list) + len(data.PROBLEMS)
-    templates = "".join(f'<template id="fig-{p["id"]}">{F.FIGS[p["fig"]]()}</template>' for p in data.PROBLEMS)
+    extra = "".join(prob_html(p) for p in data_extra.EXTRA)
+    total = len(hw2_list) + len(data.PROBLEMS) + len(data_extra.EXTRA)
+    templates = "".join(f'<template id="fig-{p["id"]}">{F.FIGS[p["fig"]]()}</template>'
+                        for p in data.PROBLEMS + data_extra.EXTRA if p.get("fig"))
     doc = f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>應用電子學（一）· 期末考 · 作業全解（作業二／三／四）</title>
+<title>應用電子學（一）· 期末考（FET）· 作業全解＋加練</title>
 <meta name="description" content="逢甲光電二乙 115-1 應用電子學(一) 期末考複習：作業三、作業四 20 大題、67 小題，逐步計算過程、電路圖與模考。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -517,7 +522,7 @@ def build():
 <div class="top"><div class="top-in">
   <span class="brand">應用電子學 <i>（一）</i></span>
   <nav class="nav">
-    <a href="#cheat">速記</a><a href="#scope">範圍</a><a href="#hw2">作業二</a><a href="#hw3">作業三</a><a href="#hw4">作業四</a><a href="#quiz">模考</a>
+    <a href="#cheat">速記</a><a href="#scope">範圍</a><a href="#hw2">作業二</a><a href="#hw3">作業三</a><a href="#hw4">作業四</a><a href="#extra">加練</a><a href="#quiz">模考</a>
   </nav>
   <span class="prog">會了 <b id="pcount">0</b>/{total}</span>
   <span class="pbar" id="pbar"></span>
@@ -529,10 +534,11 @@ def build():
   <h1>應用電子學<em>（一）</em></h1>
   <h2>期末考 · 作業全解</h2>
   <div class="rule"></div>
-  <p class="lede">期末大概率從作業出。這裡把作業二（Ch3–Ch5，10 題）、作業三與作業四（BJT／FET 各 10 大題、67 小題）
-  全部拆開：電路圖重畫、計算過程照老師解析寫清楚，最後再做一份 10 題的隨機模考。</p>
+  <p class="lede">期末考範圍已確認：FET（JFET）—— 教學大綱第 12–15 週的「FET 概述、FET 直流與交流分析」。
+  站上有作業四 10 大題、作業三的 JFET 兩題，再加照這個範圍自編的加練 10 題；
+  每題都有重畫的電路圖與逐步計算，最後再做一份隨機模考。</p>
   <div class="metas">
-    <span><b>30</b>大題</span><span><b>67</b>小題</span><span><b>3</b>份作業</span><span><b>10</b>題模考</span>
+    <span><b>40</b>大題</span><span><b>97</b>小題</span><span><b>3</b>份作業＋加練</span><span><b>10</b>題模考</span>
   </div>
 </header>
 
@@ -563,8 +569,13 @@ def build():
     {hw4}
   </section>
 
+  <section id="extra">
+    <div class="shead"><span class="no">06</span><h2>加練 · JFET 10 題（期末考範圍自編）</h2><span class="en">EXTRA DRILL</span></div>
+    {extra}
+  </section>
+
   <section id="quiz">
-    <div class="shead"><span class="no">06</span><h2>隨機模考</h2><span class="en">MOCK EXAM</span></div>
+    <div class="shead"><span class="no">07</span><h2>隨機模考</h2><span class="en">MOCK EXAM</span></div>
     <div class="quiz" id="quiz"></div>
   </section>
 
@@ -572,6 +583,7 @@ def build():
 
 <footer><div class="wrap">
   <div class="src">
+    <div><b>範圍依據</b>　逢甲大學課程檢索系統 115-1「OPT2006 應用電子學(一)」光電二乙（2692，林昱志）教學大綱授課進度；115 學年度第 1 學期行事曆（W16 = 12/20–12/26）。</div>
     <div><b>資料來源</b>　逢甲大學 iLearn「1151 應用電子學(一)(光電二乙)[2692]」公告與檔案：CH2 作業、作業 II（Ch3 P9/P21、Ch4 P3/P7/P13/P19、Ch5 P5/P9/P11/P13）、第三次作業、第四次作業（含老師答案卷）、作業三&amp;四解析影片。作業二題目依 Boylestad《Electronic Devices and Circuit Theory》題號整理。</div>
     <div><b>提醒</b>　本站為個人複習整理，非校方官方解答；少數小題答案卷與解析算法有出入，已在題目下方標示。考試請以老師課堂說明為準。</div>
   </div>

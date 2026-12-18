@@ -735,12 +735,163 @@ def fig_h4_10():
     return svg(344, 314, out)
 
 
+# ====================================================================== 加練題用（可調參數版）
+def fig_div_dc(vdd, r1, r2, rd, rs, badge_lines):
+    """分壓器偏壓（僅直流）：VDD, R1, R2, RD, RS"""
+    out = ""
+    o, g, d, s_ = jfet(206, 186)
+    out += o
+    out += term(206, 22, vdd, 206, 12)
+    out += W((98, 22), (206, 22))
+    out += node(206, 22)
+    out += res_v(206, 22, 106, rd, 215, "start")
+    out += res_v(98, 22, 106, r1, 89, "end")
+    out += arrow(188, 44, 188, 76, ACC2, 1.4, "arw")
+    out += T(180, 62, "I<sub>DQ</sub>", 9.8, "end", ACC2)
+    out += W((206, 106), (206, d[1]))
+    out += W((98, 106), (98, 180))
+    out += node(98, 180)
+    out += W((98, 180), (g[0], 180), g)
+    out += T(90, 172, "V<sub>G</sub>", 10, "end", ACC)
+    out += res_v(98, 180, 288, r2, 89, "end")
+    out += gnd(98, 300)
+    out += W(s_, (206, 222))
+    out += res_v(206, 222, 304, rs, 215, "start")
+    out += gnd(206, 304)
+    out += badge(234, 152, badge_lines)
+    return svg(334, 330, out)
+
+
+def fig_cs_bypass(vdd, rd, rg, rs, badge_lines, cs="20 µF", show_cs=True, vout_label="V<sub>o</sub>"):
+    """自偏壓 CS 放大器：VDD, RD, RG, RS（可選 C_S 旁路）"""
+    out = ""
+    o, g, d, s_ = jfet(180, 168)
+    out += o
+    out += term(180, 22, vdd, 180, 12)
+    out += res_v(180, 22, 88, rd, 189, "start")
+    out += W((180, 88), (180, d[1]))
+    out += node(180, 112)
+    out += W((180, 112), (246, 112))
+    out += cap_h(246, 112, 7, 18)
+    out += W((253, 112), (330, 112))
+    out += term(330, 112, vout_label, 336, 101, "end")
+    out += arrow(322, 132, 284, 132, ACC, 1.3, "arr")
+    out += T(324, 148, "Z<sub>o</sub>", 9.6, "start", ACC)
+    out += W(g, (76, g[1]))
+    out += node(76, g[1])
+    out += ac_in(g[1], 18, 38, 76)
+    out += res_v(76, g[1], g[1] + 80, rg, 67, "end")
+    out += gnd(76, g[1] + 80)
+    out += W(s_, (180, 214))
+    out += node(180, 214)
+    out += res_v(180, 214, 288, rs, 189, "start")
+    out += gnd(180, 288)
+    if show_cs:
+        out += W((180, 214), (238, 214))
+        out += cap_v(238, 214, 7, 18)
+        out += T(250, 222, cs, 9.6, "start", MUT)
+        out += W((238, 221), (238, 262))
+        out += gnd(238, 262)
+    out += badge(212, 262 if not show_cs else 262, badge_lines)
+    return svg(344, 318, out)
+
+
+def fig_cs_div(vdd, r1, r2, rd, rs, badge_lines, cs=True):
+    """分壓偏壓 CS 放大器：VDD, R1, R2, RD, RS（可選 C_S）"""
+    out = ""
+    o, g, d, s_ = jfet(214, 186)
+    out += o
+    out += term(214, 22, vdd, 214, 12)
+    out += W((104, 22), (214, 22))
+    out += node(214, 22)
+    out += res_v(214, 22, 108, rd, 223, "start")
+    out += res_v(104, 22, 108, r1, 95, "end")
+    out += W((214, 108), (214, d[1]))
+    out += node(214, 128)
+    out += W((214, 128), (256, 128))
+    out += cap_h(256, 128, 7, 18)
+    out += W((263, 128), (338, 128))
+    out += term(338, 128, "V<sub>o</sub>", 344, 117, "end")
+    out += arrow(330, 150, 292, 150, ACC, 1.3, "arr")
+    out += T(332, 166, "Z<sub>o</sub>", 9.6, "start", ACC)
+    out += W((104, 108), (104, 180))
+    out += node(104, 180)
+    out += W((104, 180), (g[0], 180), g)
+    out += ac_in(180, 20, 44, 104)
+    out += res_v(104, 180, 300, r2, 95, "end")
+    out += gnd(104, 300)
+    out += W(s_, (214, 220))
+    out += node(214, 220)
+    out += res_v(214, 220, 292, rs, 223, "start")
+    out += gnd(214, 292)
+    if cs:
+        out += W((214, 220), (262, 220))
+        out += cap_v(262, 220, 7, 18)
+        out += T(274, 228, "C<sub>S</sub>", 9.6, "start", MUT)
+        out += W((262, 227), (262, 266))
+        out += gnd(262, 266)
+    out += badge(126, 286, badge_lines)
+    return svg(360, 352, out)
+
+
+def fig_cg(vdd, rd, rs, badge_lines, vi_label="V<sub>i</sub>"):
+    """共閘極放大器：VDD, RD, RS"""
+    out = ""
+    o, g, d, s_ = jfet(190, 152)
+    out += o
+    out += term(190, 22, vdd, 190, 12)
+    out += res_v(190, 22, 82, rd, 199, "start")
+    out += W((190, 82), (190, d[1]))
+    out += node(190, 100)
+    out += W((190, 100), (240, 100))
+    out += cap_h(240, 100, 7, 18)
+    out += W((247, 100), (322, 100))
+    out += term(322, 100, "V<sub>o</sub>", 328, 89, "end")
+    out += arrow(314, 120, 274, 120, ACC, 1.3, "arr")
+    out += T(316, 136, "Z<sub>o</sub>", 9.6, "start", ACC)
+    out += W(g, (110, g[1]), (110, g[1] + 8))
+    out += gnd(110, g[1] + 8)
+    out += W(s_, (190, 210))
+    out += node(190, 210)
+    out += res_v(190, 210, 288, rs, 199, "start")
+    out += gnd(190, 288)
+    out += term(20, 210, vi_label, 20, 198)
+    out += W((20, 210), (50, 210))
+    out += cap_h(50, 210, 7, 18)
+    out += W((57, 210), (190, 210))
+    out += arrow(24, 226, 60, 226, ACC, 1.3, "arr")
+    out += T(20, 242, "Z<sub>i</sub>", 9.6, "start", ACC)
+    out += badge(230, 160, badge_lines)
+    return svg(348, 314, out)
+
+
 FIGS = {
     "h3_1": fig_h3_1, "h3_2": fig_h3_2, "h3_3": fig_h3_3, "h3_4": fig_h3_4, "h3_5": fig_h3_5,
     "h3_6": fig_h3_6, "h3_7": fig_h3_7, "h3_8": fig_h3_8, "h3_9": fig_h3_9, "h3_10": fig_h3_10,
     "h4_1": fig_h4_1, "h4_2": fig_h4_2, "h4_3": fig_h4_3, "h4_4": fig_h4_4, "h4_5": fig_h4_5,
     "h4_6": fig_h4_6, "h4_7": fig_h4_7, "h4_8": fig_h4_8, "h4_9": fig_h4_8, "h4_10": fig_h4_10,
 }
+
+EXTRA_FIGS = {
+    "ex_1": lambda: fig_fixed_cs("20 V", "2.2 kΩ", "2 MΩ", "1.5 V",
+                                 ["I<sub>DSS</sub> = 9 mA", "V<sub>P</sub> = −3 V"]),
+    "ex_2": lambda: fig_self_bias("24 V", "2.4 kΩ", "1.2 kΩ", "1 MΩ",
+                                  ["I<sub>DSS</sub> = 8 mA", "V<sub>P</sub> = −4 V"]),
+    "ex_3": lambda: fig_div_dc("18 V", "6.8 MΩ", "1 MΩ", "2.7 kΩ", "2.2 kΩ",
+                               ["I<sub>DSS</sub> = 6 mA", "V<sub>P</sub> = −5 V"]),
+    "ex_5": lambda: fig_fixed_cs("18 V", "3.3 kΩ", "1 MΩ", "2 V",
+                                 ["I<sub>DSS</sub> = 8 mA", "V<sub>P</sub> = −4 V", "r<sub>d</sub> = 50 kΩ"]),
+    "ex_6": lambda: fig_cs_bypass("16 V", "2.4 kΩ", "1 MΩ", "1.5 kΩ",
+                                  ["I<sub>DSS</sub> = 9 mA", "V<sub>P</sub> = −3 V", "r<sub>d</sub> = 40 kΩ"]),
+    "ex_7": lambda: fig_cs_bypass("16 V", "2.4 kΩ", "1 MΩ", "1.5 kΩ",
+                                  ["I<sub>DSS</sub> = 9 mA", "V<sub>P</sub> = −3 V", "r<sub>d</sub> = 40 kΩ"],
+                                  show_cs=False),
+    "ex_8": lambda: fig_cs_div("24 V", "10 MΩ", "1 MΩ", "3.3 kΩ", "2.2 kΩ",
+                               ["I<sub>DSS</sub> = 10 mA", "V<sub>P</sub> = −4 V", "r<sub>d</sub> = 25 kΩ"]),
+    "ex_9": lambda: fig_cg("12 V", "2.7 kΩ", "1.2 kΩ",
+                           ["I<sub>DSS</sub> = 9 mA", "V<sub>P</sub> = −3 V", "r<sub>d</sub> = 30 kΩ"]),
+}
+FIGS.update(EXTRA_FIGS)
 
 if __name__ == "__main__":
     import os, sys
