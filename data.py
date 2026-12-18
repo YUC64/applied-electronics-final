@@ -107,6 +107,7 @@ HW3 = [
             dict(f=r"Z_i=R_B\parallel Z_b=390\text{k}\parallel145.47\text{k}=105.95\ \text{k}\Omega,\qquad Z_o=R_C=2.2\ \text{k}\Omega"),
             dict(f=r"A_v=\frac{-\beta R_C/Z_b}{1+(R_C+R_E)/r_o}=\frac{-2.117}{1.17}=-1.81"),
         ],
+        notes=["圖上標 r<sub>o</sub> = 100 kΩ，但 (a)–(c) 的答案卷把 r<sub>o</sub> 視為無限大（用無 r<sub>o</sub> 公式）計算，只有 (d) 才改 20 kΩ 重算。"],
     ),
     dict(
         id="h3-6", hw=3, no="6", topic="射極穩定偏壓（C<sub>E</sub> 旁路 0.47 kΩ）", tag="BJT 小訊號",

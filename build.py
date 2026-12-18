@@ -13,6 +13,28 @@ import figures as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# 作業三／四 原題電路圖（直接由老師 PDF 擷取，標籤與代號原樣保留）
+PDF_FIG = {
+    "h3-1": "figs/pdf/h3-1.png", "h3-2": "figs/pdf/h3-2.png", "h3-3": "figs/pdf/h3-3.png",
+    "h3-4": "figs/pdf/h3-4.png", "h3-5": "figs/pdf/h3-5.png", "h3-6": "figs/pdf/h3-6.png",
+    "h3-7": "figs/pdf/h3-7.png", "h3-8": "figs/pdf/h3-8.png", "h3-9": "figs/pdf/h3-9.png",
+    "h3-10": "figs/pdf/h3-10.png",
+    "h4-1": "figs/pdf/h4-1.png", "h4-2": "figs/pdf/h4-2.png", "h4-3": "figs/pdf/h4-3.png",
+    "h4-4": "figs/pdf/h4-4.png", "h4-5": "figs/pdf/h4-5.png", "h4-6": "figs/pdf/h4-6.png",
+    "h4-7": "figs/pdf/h4-7.png", "h4-8": "figs/pdf/h4-8.png", "h4-9": "figs/pdf/h4-8.png",
+    "h4-10": "figs/pdf/h4-10.png",
+}
+
+
+def fig_inner(p, uid=True):
+    """回傳題目圖的 HTML：作業題用 PDF 原圖，其餘用 SVG。"""
+    pid = p.get("id", "")
+    if pid in PDF_FIG:
+        alt = re.sub(r"<[^>]+>", "", p.get("topic", "電路圖"))
+        return f'<img src="{PDF_FIG[pid]}" alt="{alt} 電路圖" loading="lazy">'
+    svg = p["svg"] if p.get("svg") else (F.FIGS[p["fig"]]() if p.get("fig") else "")
+    return uid_svg(svg) if uid else svg
+
 CSS = r"""
 :root{
   --bg:#0d0f0a; --card:#161910; --card2:#1c2015; --ink:#ece3cb; --ink2:#c9c0a8; --mut:#8f8a76;
@@ -126,6 +148,9 @@ section{padding:64px 0 10px}
   radial-gradient(circle at 50% 40%,#1e2216 0%,#12150d 70%);border:1px solid rgba(201,169,97,.14);
   border-radius:3px;padding:8px 4px}
 .fig svg{width:100%;height:auto;max-width:340px;display:block}
+.fig img{width:100%;height:auto;max-width:340px;display:block}
+.fig.paper{background:#fff;border-color:rgba(201,169,97,.28);padding:10px 8px}
+.fig.paper img{border-radius:2px}
 .qlist{list-style:none;margin:0;padding:0;counter-reset:none}
 .qlist>li{padding:10px 0 12px;border-bottom:1px dashed rgba(201,169,97,.12)}
 .qlist>li:last-child{border-bottom:0}
@@ -219,6 +244,7 @@ footer b{color:var(--ink2);font-weight:500}
 .lb.on{display:flex}
 .lb-in{width:min(94vw,820px);max-height:92vh}
 .lb-in svg{width:100%;height:auto;max-height:90vh;display:block}
+.lb-in img{max-width:100%;max-height:88vh;width:auto;height:auto;display:block;margin:0 auto;background:#fff;border-radius:3px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .subh{font-family:var(--serif);font-weight:500;font-size:15px;letter-spacing:.14em;color:var(--gold2);margin:34px 0 16px;padding-left:12px;border-left:2px solid var(--gold)}
 .prob-h .en-q{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:12.5px;
   color:var(--mut);line-height:1.6;max-width:62ch}
@@ -274,7 +300,9 @@ JS = r"""
     var inLb = e.target.closest(".lb");
     if(inLb){ lb.classList.remove("on"); lb.querySelector(".lb-in").innerHTML = ""; return; }
     var f = e.target.closest(".fig");
-    if(f){ var sv = f.querySelector("svg"); if(sv){ lb.querySelector(".lb-in").innerHTML = sv.outerHTML; lb.classList.add("on"); } }
+    if(f){ var sv = f.querySelector("svg"), im = f.querySelector("img");
+      if(sv){ lb.querySelector(".lb-in").innerHTML = sv.outerHTML; lb.classList.add("on"); }
+      else if(im){ lb.querySelector(".lb-in").innerHTML = im.outerHTML; lb.classList.add("on"); } }
   });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ lb.classList.remove("on"); } });
 
@@ -477,8 +505,8 @@ def prob_html(p):
             steps.append(f'<li><div class="f">\\[ {st["f"]} \\]</div></li>')
         else:
             steps.append(f'<li>{st["t"]}</li>')
-    fig = p["svg"] if p.get("svg") else (F.FIGS[p["fig"]]() if p.get("fig") else "")
-    fig = uid_svg(fig)
+    fig = fig_inner(p)
+    is_paper = p.get("id") in PDF_FIG
     cap = f'<figcaption>{p.get("figcap") or ""}</figcaption>' if p.get("figcap") else ""
     no = str(p["no"])
     no_label = f"{int(no):02d}" if no.isdigit() else no
@@ -490,7 +518,7 @@ def prob_html(p):
     if fig and p["hw"] == 2:
         body = f'<div class="prob-body solo"><figure class="fig wide">{fig}{cap}</figure><div>{right}</div></div>'
     elif fig:
-        body = f'<div class="prob-body"><figure class="fig">{fig}{cap}</figure><div>{right}</div></div>'
+        body = f'<div class="prob-body"><figure class="fig{" paper" if is_paper else ""}">{fig}{cap}</figure><div>{right}</div></div>'
     else:
         body = f'<div class="prob-body solo"><div>{right}</div></div>'
     tip = f'<p class="tip"><b>重點</b>{subs(p["tip"])}</p>' if p.get("tip") else ""
@@ -545,8 +573,9 @@ def build():
              f'<h3 class="subh">B · JFET 10 題（對齊作業三第 9–10 題、作業四）</h3>' +
              "".join(prob_html(p) for p in data_extra.EXTRA))
     total = len(data.PROBLEMS) + len(data_extra.EXTRA) + len(data_extra_bjt.EXTRA_BJT)
-    templates = "".join(f'<template id="fig-{p["id"]}">{uid_svg(F.FIGS[p["fig"]]())}</template>'
-                        for p in data.PROBLEMS + data_extra.EXTRA + data_extra_bjt.EXTRA_BJT if p.get("fig"))
+    templates = "".join(f'<template id="fig-{p["id"]}">{fig_inner(p)}</template>'
+                        for p in data.PROBLEMS + data_extra.EXTRA + data_extra_bjt.EXTRA_BJT
+                        if p.get("fig") or p["id"] in PDF_FIG)
     doc = f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
