@@ -28,12 +28,12 @@ def svg(w, h, inner):
             + DEFS + inner + "</svg>")
 
 
-def W(*pts, w=1.7, color=INK):
+def W(*pts, w=1.9, color=INK):
     d = " ".join(f"{p[0]:.1f},{p[1]:.1f}" for p in pts)
     return f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
 
 
-def L(x1, y1, x2, y2, w=1.7, color=INK, dash=None):
+def L(x1, y1, x2, y2, w=1.85, color=INK, dash=None):
     da = f' stroke-dasharray="{dash}"' if dash else ""
     return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{w}" stroke-linecap="round"{da}/>'
 
@@ -51,13 +51,13 @@ def _rich(s, size):
     return s
 
 
-def T(x, y, s, size=11, anchor="start", color=INK, weight=400, style="normal"):
+def T(x, y, s, size=11.4, anchor="start", color=INK, weight=400, style="normal"):
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" fill="{color}" '
             f'font-weight="{weight}" font-style="{style}" '
             f'font-family="Inter,Segoe UI,Noto Sans TC,sans-serif">{_rich(s, size)}</text>')
 
 
-def res_v(x, y1, y2, label=None, lx=None, anchor="start", color=INK, size=10.5, lab_dy=0):
+def res_v(x, y1, y2, label=None, lx=None, anchor="start", color=INK, size=11.0, lab_dy=0):
     n, amp = 6, 4.4
     a, b = y1 + min(9, (y2 - y1) * 0.16), y2 - min(9, (y2 - y1) * 0.16)
     pts = [(x, y1), (x, a)]
@@ -72,7 +72,7 @@ def res_v(x, y1, y2, label=None, lx=None, anchor="start", color=INK, size=10.5, 
     return out
 
 
-def res_h(y, x1, x2, label=None, ly=None, anchor="middle", color=INK, size=10.5):
+def res_h(y, x1, x2, label=None, ly=None, anchor="middle", color=INK, size=11.0):
     n, amp = 6, 4.4
     a, b = x1 + min(9, (x2 - x1) * 0.16), x2 - min(9, (x2 - x1) * 0.16)
     pts = [(x1, y), (a, y)]
@@ -88,16 +88,16 @@ def res_h(y, x1, x2, label=None, ly=None, anchor="middle", color=INK, size=10.5)
 
 
 def cap_v(x, y, gap=7, pl=18, label=None, lx=None, anchor="start", color=INK, size=10, lab_dy=0):
-    out = L(x - pl / 2, y, x + pl / 2, y, 2.8, color)
-    out += L(x - pl / 2, y + gap, x + pl / 2, y + gap, 2.8, color)
+    out = L(x - pl / 2, y, x + pl / 2, y, 3.0, color)
+    out += L(x - pl / 2, y + gap, x + pl / 2, y + gap, 3.0, color)
     if label:
         out += T(lx if lx is not None else x + 13, y + gap / 2 + 4 + lab_dy, label, size, anchor, color)
     return out
 
 
 def cap_h(x, y, gap=7, pl=18, label=None, ly=None, anchor="middle", color=INK, size=10):
-    out = L(x, y - pl / 2, x, y + pl / 2, 2.8, color)
-    out += L(x + gap, y - pl / 2, x + gap, y + pl / 2, 2.8, color)
+    out = L(x, y - pl / 2, x, y + pl / 2, 3.0, color)
+    out += L(x + gap, y - pl / 2, x + gap, y + pl / 2, 3.0, color)
     if label:
         out += T(x + gap / 2, (ly if ly is not None else y - 14), label, size, anchor, color)
     return out
@@ -119,7 +119,7 @@ def node(x, y, color=INK, r=2.8):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}"/>'
 
 
-def term(x, y, label=None, lx=None, ly=None, anchor="middle", color=INK, size=10.5):
+def term(x, y, label=None, lx=None, ly=None, anchor="middle", color=INK, size=11.0):
     out = f'<circle cx="{x}" cy="{y}" r="3.2" fill="{BG}" stroke="{color}" stroke-width="1.7"/>'
     if label:
         out += T(lx if lx is not None else x, ly if ly is not None else y - 11, label, size, anchor, color)
@@ -131,7 +131,7 @@ def arrow(x1, y1, x2, y2, color=INK, w=1.5, mk="ar"):
             f'marker-end="url(#{mk})" stroke-linecap="round"/>')
 
 
-def badge(x, y, lines, size=9.6, color=INK, fill="#211f16", stroke="#4a4433", anchor="start"):
+def badge(x, y, lines, size=10.0, color=INK, fill="#211f16", stroke="#4a4433", anchor="start"):
     wmax = max(len(re.sub(r"<[^>]+>", "", s)) for s in lines)
     w = max(58, wmax * 5.5 + 16)
     h = 15 * len(lines) + 9
@@ -157,11 +157,11 @@ def npn(cx, cy, r=19):
     bar_x = cx - 7
     out = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{INK}" stroke-width="1.4" opacity="0.55"/>'
     out += L(bar_x, cy - 13, bar_x, cy + 13, 3.0)
-    out += L(cx - 34, cy, bar_x, cy, 1.7)
-    out += L(bar_x, cy - 8, cx + 11, cy - 18, 1.7)
-    out += L(cx + 11, cy - 18, cx + 11, cy - 30, 1.7)
-    out += L(bar_x, cy + 8, cx + 11, cy + 18, 1.7)
-    out += L(cx + 11, cy + 18, cx + 11, cy + 30, 1.7)
+    out += L(cx - 34, cy, bar_x, cy, 1.9)
+    out += L(bar_x, cy - 8, cx + 11, cy - 18, 1.9)
+    out += L(cx + 11, cy - 18, cx + 11, cy - 30, 1.9)
+    out += L(bar_x, cy + 8, cx + 11, cy + 18, 1.9)
+    out += L(cx + 11, cy + 18, cx + 11, cy + 30, 1.9)
     out += (f'<line x1="{bar_x + 3.5}" y1="{cy + 9.5}" x2="{cx + 8}" y2="{cy + 17}" stroke="{INK}" '
             f'stroke-width="1.4" marker-end="url(#ar)" stroke-linecap="round"/>')
     return out, (cx - 34, cy), (cx + 11, cy - 30), (cx + 11, cy + 30)
@@ -209,9 +209,9 @@ def fig_h3_1():
     out += W((191, 128), (191, 128))
     # re-draw: horizontal resistor between x=186 and x=96 sitting on y=128
     out = out.replace(res_h(128, 191, 118, None), res_h(128, 186, 100, "470 kΩ", 120))
-    out += W((100, 128), (56, 128), (56, 196), (b[0], 196))
-    out += arrow(64, 196, 96, 196, ACC, 1.4, "arr")
-    out += T(80, 186, "I<sub>B</sub>", 9.8, "middle", ACC)
+    out += W((100, 128), (56, 128), (56, 190), (b[0], 190))
+    out += arrow(64, 190, 96, 190, ACC, 1.4, "arr")
+    out += T(80, 180, "I<sub>B</sub>", 9.8, "middle", ACC)
     out += W(e, (e[0], 222))
     out += res_v(191, 222, 302, "0.51 kΩ", 200, "start")
     out += gnd(191, 312)
@@ -232,7 +232,7 @@ def fig_h3_2():
     out += res_v(207, 32, 116, "6.2 kΩ", 216, "start")
     out += W((207, 116), (207, c[1]))
     out += node(207, 142)
-    out += T(216, 158, "V<sub>C</sub>", 10.5, "start", ACC)
+    out += T(214, 168, "V<sub>C</sub>", 10.5, "start", ACC)
     out += W((207, 142), (250, 142))
     out += cap_h(250, 142, 7, 18, "10 µF", 132)
     out += W((257, 142), (322, 142))
@@ -256,7 +256,7 @@ def fig_h3_2():
     out += W((83, 200), (b[0], 200))
     out += W(e, (e[0], 240))
     out += node(207, 240)
-    out += T(214, 236, "V<sub>E</sub>", 10.5, "start", ACC)
+    out += T(215, 260, "V<sub>E</sub>", 10.5, "start", ACC)
     out += res_v(207, 240, 316, "1.5 kΩ", 216, "start")
     out += gnd(207, 326)
     out += W((207, 240), (258, 240))
@@ -281,9 +281,9 @@ def fig_h3_3():
     out += node(197, 130)
     out += T(208, 122, "V<sub>C</sub>", 10.5, "start", ACC)
     out += res_h(130, 192, 104, "330 kΩ", 121)
-    out += W((104, 130), (60, 130), (60, 202), (b[0], 202))
-    out += arrow(68, 202, 100, 202, ACC, 1.4, "arr")
-    out += T(84, 192, "I<sub>B</sub>", 9.8, "middle", ACC)
+    out += W((104, 130), (60, 130), (60, 196), (b[0], 196))
+    out += arrow(68, 196, 100, 196, ACC, 1.4, "arr")
+    out += T(84, 186, "I<sub>B</sub>", 9.8, "middle", ACC)
     out += T(56, 222, "V<sub>B</sub> = 4 V", 10.2, "start", ACC2)
     out += W(e, (e[0], 228))
     out += node(197, 228)
@@ -337,11 +337,11 @@ def fig_h3_5():
     out += res_v(201, 24, 112, "2.2 kΩ", 210, "start")
     out += res_v(86, 24, 112, "390 kΩ", 77, "end")
     out += W((201, 112), (201, c[1]))
-    out += W((86, 112), (86, 196))
+    out += W((86, 112), (86, 200))
     # input
-    out += ac_in(196, 22, 44, 86)
-    out += W((86, 196), (b[0], 196))
-    out += node(86, 196)
+    out += ac_in(200, 22, 44, 86)
+    out += W((86, 200), (b[0], 200))
+    out += node(86, 200)
     # output tap
     out += node(201, 146)
     out += W((201, 146), (244, 146))
@@ -370,10 +370,10 @@ def fig_h3_6():
     out += res_v(201, 22, 108, "5.6 kΩ", 210, "start")
     out += res_v(86, 22, 108, "330 kΩ", 77, "end")
     out += W((201, 108), (201, c[1]))
-    out += W((86, 108), (86, 182))
-    out += ac_in(182, 22, 44, 86)
-    out += W((86, 182), (b[0], 182))
-    out += node(86, 182)
+    out += W((86, 108), (86, 186))
+    out += ac_in(186, 22, 44, 86)
+    out += W((86, 186), (b[0], 186))
+    out += node(86, 186)
     out += node(201, 136)
     out += W((201, 136), (244, 136))
     out += cap_h(244, 136, 7, 18)
@@ -404,10 +404,10 @@ def fig_h3_7():
     out += node(187, 22)
     out += res_v(92, 22, 112, "270 kΩ", 83, "end")
     out += W((187, 22), (187, c[1]))
-    out += W((92, 112), (92, 176))
-    out += ac_in(176, 22, 42, 92)
-    out += W((92, 176), (b[0], 176))
-    out += node(92, 176)
+    out += W((92, 112), (92, 180))
+    out += ac_in(180, 22, 42, 92)
+    out += W((92, 180), (b[0], 180))
+    out += node(92, 180)
     out += W(e, (187, 218))
     out += node(187, 218)
     out += res_v(187, 218, 302, "2.7 kΩ", 196, "start")
@@ -596,11 +596,11 @@ def fig_h4_4():
     out += arrow(188, 44, 188, 76, ACC2, 1.4, "arw")
     out += T(180, 62, "I<sub>DQ</sub>", 9.8, "end", ACC2)
     out += W((206, 106), (206, d[1]))
-    out += W((98, 106), (98, 180))
-    out += node(98, 180)
-    out += W((98, 180), (g[0], 180), g)
-    out += T(90, 172, "V<sub>G</sub>", 10, "end", ACC)
-    out += res_v(98, 186, 288, "110 kΩ", 89, "end")
+    out += W((98, 106), (98, 195))
+    out += node(98, 195)
+    out += W((98, 195), g)
+    out += T(90, 187, "V<sub>G</sub>", 10, "end", ACC)
+    out += res_v(98, 195, 288, "110 kΩ", 89, "end")
     out += gnd(98, 300)
     out += W(s, (206, 222))
     out += res_v(206, 222, 304, "1.1 kΩ", 215, "start")
@@ -684,12 +684,12 @@ def fig_h4_8():
     out += term(338, 128, "V<sub>o</sub>", 344, 117, "end")
     out += arrow(330, 150, 292, 150, ACC, 1.3, "arr")
     out += T(332, 166, "Z<sub>o</sub>", 9.6, "start", ACC)
-    out += W((104, 108), (104, 180))
-    out += node(104, 180)
-    out += W((104, 180), (g[0], 180), g)
-    out += ac_in(180, 20, 44, 104)
-    out += res_v(104, 186, 300, "11 MΩ", 95, "end")
-    out += gnd(104, 312)
+    out += W((104, 108), (104, 195))
+    out += node(104, 195)
+    out += W((104, 195), g)
+    out += ac_in(195, 20, 44, 104)
+    out += res_v(104, 195, 300, "11 MΩ", 95, "end")
+    out += gnd(104, 300)
     out += W(s, (214, 220))
     out += node(214, 220)
     out += res_v(214, 220, 292, "610 Ω", 223, "start")
@@ -699,8 +699,8 @@ def fig_h4_8():
     out += T(274, 240, "C<sub>S</sub>", 9.6, "start", MUT)
     out += W((262, 227), (262, 266))
     out += gnd(262, 266)
-    out += badge(126, 286, ["I<sub>DSS</sub> = 12 mA", "V<sub>P</sub> = −3 V", "r<sub>d</sub> = 100 kΩ"])
-    return svg(352, 352, out)
+    out += badge(262, 36, ["I<sub>DSS</sub> = 12 mA", "V<sub>P</sub> = −3 V", "r<sub>d</sub> = 100 kΩ"])
+    return svg(372, 336, out)
 
 
 # ------------------------------------------------------------------ HW4 · 10  common-gate
@@ -814,11 +814,11 @@ def fig_cs_div(vdd, r1, r2, rd, rs, badge_lines, cs=True):
     out += term(338, 128, "V<sub>o</sub>", 344, 117, "end")
     out += arrow(330, 150, 292, 150, ACC, 1.3, "arr")
     out += T(332, 166, "Z<sub>o</sub>", 9.6, "start", ACC)
-    out += W((104, 108), (104, 180))
-    out += node(104, 180)
-    out += W((104, 180), (g[0], 180), g)
-    out += ac_in(180, 20, 44, 104)
-    out += res_v(104, 180, 300, r2, 95, "end")
+    out += W((104, 108), (104, 195))
+    out += node(104, 195)
+    out += W((104, 195), g)
+    out += ac_in(195, 20, 44, 104)
+    out += res_v(104, 195, 300, r2, 95, "end")
     out += gnd(104, 300)
     out += W(s_, (214, 220))
     out += node(214, 220)
@@ -830,8 +830,8 @@ def fig_cs_div(vdd, r1, r2, rd, rs, badge_lines, cs=True):
         out += T(274, 228, "C<sub>S</sub>", 9.6, "start", MUT)
         out += W((262, 227), (262, 266))
         out += gnd(262, 266)
-    out += badge(126, 286, badge_lines)
-    return svg(360, 352, out)
+    out += badge(262, 36, badge_lines)
+    return svg(372, 336, out)
 
 
 def fig_cg(vdd, rd, rs, badge_lines, vi_label="V<sub>i</sub>"):
@@ -876,9 +876,9 @@ def fig_bjt_feedback(vcc, rc, rb, re, badge_lines):
     out += node(191, 128)
     out += T(206, 132, "V<sub>C</sub>", 10.5, "start", ACC)
     out += res_h(128, 186, 100, rb, 120)
-    out += W((100, 128), (56, 128), (56, 196), (b[0], 196))
-    out += arrow(64, 196, 96, 196, ACC, 1.4, "arr")
-    out += T(80, 186, "I<sub>B</sub>", 9.8, "middle", ACC)
+    out += W((100, 128), (56, 128), (56, 190), (b[0], 190))
+    out += arrow(64, 190, 96, 190, ACC, 1.4, "arr")
+    out += T(80, 180, "I<sub>B</sub>", 9.8, "middle", ACC)
     out += W(e, (e[0], 222))
     out += res_v(191, 222, 302, re, 200, "start")
     out += gnd(191, 312)
@@ -898,11 +898,11 @@ def fig_bjt_divider(vcc, r1, r2, rc, re, badge_lines):
     out += res_v(197, 24, 114, rc, 206, "start")
     out += res_v(100, 24, 114, r1, 91, "end")
     out += W((197, 114), (197, c[1]))
-    out += W((100, 114), (100, 184))
-    out += node(100, 184)
-    out += W((100, 184), (120, 184), (120, 194), (b[0], 194))
-    out += T(90, 178, "V<sub>B</sub>", 10, "end", ACC)
-    out += res_v(100, 184, 304, r2, 91, "end")
+    out += W((100, 114), (100, 194))
+    out += node(100, 194)
+    out += W((100, 194), (b[0], 194))
+    out += T(90, 186, "V<sub>B</sub>", 10, "end", ACC)
+    out += res_v(100, 194, 304, r2, 91, "end")
     out += gnd(100, 304)
     out += arrow(181, 122, 181, 148, INK, 1.3)
     out += T(175, 138, "I<sub>C</sub>", 9.6, "end")
@@ -1029,15 +1029,6 @@ EXTRA_FIGS = {
 }
 FIGS.update(EXTRA_FIGS)
 
-if __name__ == "__main__":
-    import os, sys
-    html = ['<!doctype html><meta charset="utf-8"><body style="background:#17150f;color:#e9e0c9;font-family:sans-serif">']
-    for k, f in FIGS.items():
-        html.append(f'<div style="display:inline-block;margin:6px;border:1px solid #333;vertical-align:top"><div style="padding:4px">{k}</div>{f()}</div>')
-    html.append("</body>")
-    open(os.path.join(os.path.dirname(__file__), "figs", "test.html"), "w", encoding="utf-8").write("".join(html))
-    print("wrote figs/test.html")
-
 
 EXTRA_FIGS.update({
     "bx_1": lambda: fig_bjt_feedback("24 V", "4.7 kΩ", "680 kΩ", "0.68 kΩ", ["β = 150"]),
@@ -1048,3 +1039,16 @@ EXTRA_FIGS.update({
     "bx_6": lambda: fig_bjt_fixed("12 V", "240 kΩ", "4.7 kΩ", ["β = 100"]),
 })
 FIGS.update(EXTRA_FIGS)
+
+if __name__ == "__main__":
+    import os
+    cells = []
+    for k, f in FIGS.items():
+        cells.append(f'<div class="c"><div class="n">{k}</div>{f()}</div>')
+    html = ('<!doctype html><meta charset="utf-8"><style>body{background:#101208;margin:0;font-family:monospace}'
+            '.c{display:inline-block;width:470px;margin:8px;border:1px solid #3a3524;vertical-align:top;background:#14160d}'
+            '.c svg{width:460px !important;height:auto !important;max-width:none !important;display:block;margin:0 auto}'
+            '.n{color:#c9a961;font-size:12px;padding:3px 6px;border-bottom:1px solid #2a2718}</style><body>'
+            + "".join(cells) + "</body>")
+    open(os.path.join(os.path.dirname(__file__), "figs", "review.html"), "w", encoding="utf-8").write(html)
+    print("wrote figs/review.html")

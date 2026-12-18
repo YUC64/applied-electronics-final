@@ -119,13 +119,13 @@ section{padding:64px 0 10px}
 .prob-h p{margin:0;color:var(--mut);font-size:13px}
 .chip{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--gold2);
   border:1px solid var(--line2);border-radius:999px;padding:2px 10px;white-space:nowrap;align-self:flex-start}
-.prob-body{display:grid;grid-template-columns:302px minmax(0,1fr);gap:26px;padding:20px 0 6px;align-items:start}
+.prob-body{display:grid;grid-template-columns:358px minmax(0,1fr);gap:28px;padding:20px 0 6px;align-items:start}
 .prob-body.solo{grid-template-columns:minmax(0,1fr)}
 @media(max-width:820px){.prob-body{grid-template-columns:1fr;gap:14px}.prob{padding:20px 16px 18px}.chip{margin-left:0}}
 .fig{margin:0;display:flex;justify-content:center;background:
   radial-gradient(circle at 50% 40%,#1e2216 0%,#12150d 70%);border:1px solid rgba(201,169,97,.14);
   border-radius:3px;padding:8px 4px}
-.fig svg{width:100%;height:auto;max-width:300px;display:block}
+.fig svg{width:100%;height:auto;max-width:340px;display:block}
 .qlist{list-style:none;margin:0;padding:0;counter-reset:none}
 .qlist>li{padding:10px 0 12px;border-bottom:1px dashed rgba(201,169,97,.12)}
 .qlist>li:last-child{border-bottom:0}
@@ -196,8 +196,8 @@ section{padding:64px 0 10px}
   .prob-h .chip{margin-left:0;order:3}
   .pno{font-size:24px;min-width:36px}
   .prob.done::after{top:16px;right:14px}
-  .steps li .f{font-size:12.6px}
-  .fx{font-size:12.6px}
+  .steps li .f{font-size:11.8px}
+  .fx{font-size:12px}
   .qz-top{flex-wrap:wrap;gap:4px 14px}
   .shead{flex-wrap:wrap;gap:6px 12px}
   .shead .en{display:none}
@@ -213,6 +213,12 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:34px 0 60px;colo
 footer .src{display:grid;gap:6px}
 footer b{color:var(--ink2);font-weight:500}
 .katex{font-size:1.04em}
+.fig{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;
+  background:rgba(7,8,5,.92);backdrop-filter:blur(5px)}
+.lb.on{display:flex}
+.lb-in{width:min(94vw,820px);max-height:92vh}
+.lb-in svg{width:100%;height:auto;max-height:90vh;display:block}
 .subh{font-family:var(--serif);font-weight:500;font-size:15px;letter-spacing:.14em;color:var(--gold2);margin:34px 0 16px;padding-left:12px;border-left:2px solid var(--gold)}
 .prob-h .en-q{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:12.5px;
   color:var(--mut);line-height:1.6;max-width:62ch}
@@ -224,7 +230,7 @@ footer b{color:var(--ink2);font-weight:500}
   line-height:1.9;padding:1px 0}
 .fig figcaption{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.6;text-align:center}
 .fig{flex-direction:column;align-items:center}
-.fig.wide svg{max-width:520px}
+.fig.wide svg{max-width:560px}
 .fig.wide{margin-bottom:16px;padding:14px 10px}
 
 """
@@ -258,6 +264,19 @@ JS = r"""
     paint();
   });
   paint();
+
+  // ---- figure lightbox ----
+  var lb = document.createElement("div");
+  lb.className = "lb"; lb.innerHTML = '<div class="lb-in"></div>';
+  document.body.appendChild(lb);
+  document.querySelectorAll(".fig").forEach(function(f){ f.title = "點一下放大"; });
+  document.addEventListener("click", function(e){
+    var inLb = e.target.closest(".lb");
+    if(inLb){ lb.classList.remove("on"); lb.querySelector(".lb-in").innerHTML = ""; return; }
+    var f = e.target.closest(".fig");
+    if(f){ var sv = f.querySelector("svg"); if(sv){ lb.querySelector(".lb-in").innerHTML = sv.outerHTML; lb.classList.add("on"); } }
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ lb.classList.remove("on"); } });
 
   // ---- quiz ----
   var bank=window.__BANK||[];
