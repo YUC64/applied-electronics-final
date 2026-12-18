@@ -422,6 +422,23 @@ def hw2_problems():
     return out
 
 
+
+
+_UID = [0]
+
+
+def uid_svg(svg):
+    """每張內嵌 SVG 的 marker id 唯一化（避免多張圖共用 id 在某些瀏覽器解析失敗）。"""
+    if not svg:
+        return svg
+    _UID[0] += 1
+    k = _UID[0]
+    ids = set(re.findall(r'id="([^"]+)"', svg))
+    for name in sorted(ids, key=len, reverse=True):
+        svg = svg.replace(f'id="{name}"', f'id="u{k}{name}"').replace(f'url(#{name})', f'url(#u{k}{name})')
+    return svg
+
+
 def esc(s):
     return html.escape(s, quote=False)
 
@@ -442,6 +459,7 @@ def prob_html(p):
         else:
             steps.append(f'<li>{st["t"]}</li>')
     fig = p["svg"] if p.get("svg") else (F.FIGS[p["fig"]]() if p.get("fig") else "")
+    fig = uid_svg(fig)
     cap = f'<figcaption>{p.get("figcap") or ""}</figcaption>' if p.get("figcap") else ""
     no = str(p["no"])
     no_label = f"{int(no):02d}" if no.isdigit() else no
@@ -508,7 +526,7 @@ def build():
              f'<h3 class="subh">B · JFET 10 題（對齊作業三第 9–10 題、作業四）</h3>' +
              "".join(prob_html(p) for p in data_extra.EXTRA))
     total = len(data.PROBLEMS) + len(data_extra.EXTRA) + len(data_extra_bjt.EXTRA_BJT)
-    templates = "".join(f'<template id="fig-{p["id"]}">{F.FIGS[p["fig"]]()}</template>'
+    templates = "".join(f'<template id="fig-{p["id"]}">{uid_svg(F.FIGS[p["fig"]]())}</template>'
                         for p in data.PROBLEMS + data_extra.EXTRA + data_extra_bjt.EXTRA_BJT if p.get("fig"))
     doc = f"""<!doctype html>
 <html lang="zh-Hant">
@@ -520,6 +538,7 @@ def build():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <style>{CSS}</style>
 </head>
