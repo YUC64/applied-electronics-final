@@ -427,8 +427,8 @@ FORMULAS = [
 ]
 
 SCOPE = [
-    ("作業一", "CH2 二極體應用：1, 7, 11, 21, 25, 27, 29, 31, 35, 39（課本題，iLearn 只公告題號）", "二極體：理想模型 V<sub>D</sub>=0；常壓降模型 V<sub>D</sub>=0.7 V；V<sub>Z</sub> 稽納；半波／全波整流 V<sub>dc</sub>=0.318V<sub>m</sub>（半波）、0.636V<sub>m</sub>（全波）；濾波漣波 V<sub>r</sub>≈V<sub>m</sub>/(fR<sub>L</sub>C)；倍壓電路；截波器（biased clipper）；箝位器（clipper 要畫波形）。"),
-    ("作業二", "CH3 P9、P21；CH4 P3、P7、P13、P19；CH5 P5、P9、P11、P13（共 11 題，全解在舊站）", "BJT 特性曲線（β、α、I<sub>CEO</sub>）、四種偏壓設計題、小訊號 Z<sub>i</sub>/Z<sub>o</sub>/A<sub>v</sub>（含 r<sub>o</sub> 與 CB 模型）。"),
+    ("作業一", "CH2 二極體應用：1, 7, 11, 21, 25, 27, 29, 31, 35, 39（課本題，iLearn 只公告題號；尚未收錄，需要課本這幾頁照片就補上）", "二極體：理想模型 V<sub>D</sub>=0；常壓降模型 V<sub>D</sub>=0.7 V；V<sub>Z</sub> 稽納；半波／全波整流 V<sub>dc</sub>=0.318V<sub>m</sub>（半波）、0.636V<sub>m</sub>（全波）；濾波漣波 V<sub>r</sub>≈V<sub>m</sub>/(fR<sub>L</sub>C)；倍壓電路；截波器（biased clipper）；箝位器（clipper 要畫波形）。"),
+    ("作業二", "CH3 P9、P21；CH4 P3、P7、P13、P19；CH5 P5、P9、P11、P13（共 10 題，已完整收錄於下方）", "BJT 特性曲線（β、α、I<sub>CEO</sub>）、四種偏壓設計題、小訊號 Z<sub>i</sub>/Z<sub>o</sub>/A<sub>v</sub>（含 r<sub>o</sub> 與 CB 模型）。"),
     ("作業三", "BJT 偏壓與小訊號 10 大題（已完整解析於本網站）", "集極回授、電壓回授、射極穩定、CC 射極隨耦、含 r<sub>o</sub> 的 Z<sub>b</sub> 公式；JFET 固定偏壓與 CS 放大。"),
     ("作業四", "FET 偏壓與小訊號 10 大題（已完整解析於本網站）", "JFET 自偏壓／分壓偏壓、y 參數、源極退化、共閘極。"),
 ]

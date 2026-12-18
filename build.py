@@ -4,6 +4,7 @@ import html
 import json
 import os
 import re
+import sys
 
 import data
 import figures as F
@@ -117,6 +118,7 @@ section{padding:64px 0 10px}
 .chip{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--gold2);
   border:1px solid var(--line2);border-radius:999px;padding:2px 10px;white-space:nowrap;align-self:flex-start}
 .prob-body{display:grid;grid-template-columns:302px minmax(0,1fr);gap:26px;padding:20px 0 6px;align-items:start}
+.prob-body.solo{grid-template-columns:minmax(0,1fr)}
 @media(max-width:820px){.prob-body{grid-template-columns:1fr;gap:14px}.prob{padding:20px 16px 18px}.chip{margin-left:0}}
 .fig{margin:0;display:flex;justify-content:center;background:
   radial-gradient(circle at 50% 40%,#1e2216 0%,#12150d 70%);border:1px solid rgba(201,169,97,.14);
@@ -209,6 +211,19 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:34px 0 60px;colo
 footer .src{display:grid;gap:6px}
 footer b{color:var(--ink2);font-weight:500}
 .katex{font-size:1.04em}
+.prob-h .en-q{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:12.5px;
+  color:var(--mut);line-height:1.6;max-width:62ch}
+.ansbox{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line2);border-radius:3px;
+  background:rgba(201,169,97,.06);display:flex;gap:14px;align-items:baseline}
+.ansbox .ah{font-family:var(--serif);font-size:11.5px;letter-spacing:.2em;color:var(--gold);white-space:nowrap}
+.ansbox .av{font-size:13.5px;color:var(--ink);line-height:1.7}
+.eql{display:inline-block;font-family:var(--serif);font-size:14px;color:var(--ink);letter-spacing:.02em;
+  line-height:1.9;padding:1px 0}
+.fig figcaption{margin:8px 0 0;font-size:11px;color:var(--mut);line-height:1.6;text-align:center}
+.fig{flex-direction:column;align-items:center}
+.fig.wide svg{max-width:520px}
+.fig.wide{margin-bottom:16px;padding:14px 10px}
+
 """
 
 JS = r"""
@@ -230,7 +245,7 @@ JS = r"""
     });
     var n=done.size;
     document.getElementById("pcount").textContent=n;
-    document.getElementById("pbar").style.width=(n/20*100)+"%";
+    document.getElementById("pbar").style.width=(n/(window.__TOTAL||20)*100)+"%";
   }
   document.addEventListener("click",function(e){
     var b=e.target.closest(".know"); if(!b) return;
@@ -330,6 +345,80 @@ def subs(s):
     return SUB_RE.sub(lambda m: f'{m.group(1)}<sub>{m.group(2)}</sub>', s)
 
 
+
+# ---------------------------------------------------------------- 作業二（Ch3/Ch4/Ch5）移植
+CMAP = {"#232a31": F.INK, "#79838d": F.MUT, "#2b6b7f": F.ACC, "#fff": F.BG,
+        "#f5f7f8": "#211f16", "#e0e5e8": "#4a4433"}
+
+
+def recolor(svg):
+    for k, v in CMAP.items():
+        svg = svg.replace(k, v)
+    return svg
+
+
+def load_hw2():
+    import importlib.util
+    vend = os.path.join(HERE, "vendor")
+    old_dir = os.path.join(os.path.dirname(HERE), "electronics-hw2")
+    use_vendor = os.path.exists(os.path.join(vend, "hw2_problems.py"))
+    base = vend if use_vendor else old_dir
+    scratch = os.path.join(os.environ.get("LOCALAPPDATA", HERE), "hermes", "cache", "scratch")
+    os.makedirs(scratch, exist_ok=True)
+    cwd = os.getcwd()
+    os.chdir(scratch)
+    prev_fig = sys.modules.get("figures_hw2")
+    try:
+        fspec = importlib.util.spec_from_file_location("figures_hw2", os.path.join(base, "figures_hw2.py" if use_vendor else "figures.py"))
+        old_fig = importlib.util.module_from_spec(fspec)
+        sys.modules["figures_hw2"] = old_fig
+        fspec.loader.exec_module(old_fig)
+        if use_vendor:
+            pspec = importlib.util.spec_from_file_location("hw2_problems", os.path.join(base, "hw2_problems.py"))
+            pmod = importlib.util.module_from_spec(pspec)
+            pspec.loader.exec_module(pmod)
+            out = [("3", pmod.CH3), ("4", pmod.CH4), ("5", pmod.CH5)]
+        else:
+            prev_fig_orig = sys.modules.get("figures")
+            sys.modules["figures"] = old_fig
+            try:
+                spec = importlib.util.spec_from_file_location("old_site", os.path.join(base, "build_site.py"))
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+            finally:
+                if prev_fig_orig is not None:
+                    sys.modules["figures"] = prev_fig_orig
+                else:
+                    sys.modules.pop("figures", None)
+            out = [("3", mod.CH3), ("4", mod.CH4), ("5", mod.CH5)]
+        return out
+    finally:
+        if prev_fig is None:
+            sys.modules.pop("figures_hw2", None)
+        os.chdir(cwd)
+
+
+def hw2_problems():
+    out = []
+    for ch, lst in load_hw2():
+        for op in lst:
+            steps = []
+            for st in op["steps"]:
+                if st.get("t"):
+                    steps.append(dict(t=st["t"]))
+                for line in st.get("e", []):
+                    steps.append(dict(t=f'<span class="eql">{line}</span>'))
+            svg, cap = op["fig"] if op.get("fig") else (None, None)
+            out.append(dict(
+                id="hw2-" + op["id"], hw=2, no=op["num"], topic=op["title"],
+                tag=f'Ch{ch}', prompt=op["zh"], en=op.get("en", ""),
+                svg=recolor(svg) if svg else None, figcap=cap,
+                qs=[], ans=op.get("ans"), note=op.get("note"), steps=steps,
+                tip=None,
+            ))
+    return out
+
+
 def esc(s):
     return html.escape(s, quote=False)
 
@@ -349,16 +438,27 @@ def prob_html(p):
             steps.append(f'<li><div class="f">\\[ {st["f"]} \\]</div></li>')
         else:
             steps.append(f'<li>{st["t"]}</li>')
-    fig = F.FIGS[p["fig"]]()
+    fig = p["svg"] if p.get("svg") else (F.FIGS[p["fig"]]() if p.get("fig") else "")
+    cap = f'<figcaption>{p.get("figcap") or ""}</figcaption>' if p.get("figcap") else ""
+    no = str(p["no"])
+    no_label = f"{int(no):02d}" if no.isdigit() else no
+    hw = {2: "二", 3: "三", 4: "四"}.get(p["hw"], str(p["hw"]))
+    en = f'<p class="en-q">{p["en"]}</p>' if p.get("en") else ""
+    ans = f'<div class="ansbox"><span class="ah">答案</span><div class="av">{p["ans"]}</div></div>' if p.get("ans") else ""
+    right = (f'<ol class="qlist">{"".join(qs)}</ol>' if qs else "") + ans
+    if fig and p["hw"] == 2:
+        body = f'<div class="prob-body solo"><figure class="fig wide">{fig}{cap}</figure><div>{right}</div></div>'
+    elif fig:
+        body = f'<div class="prob-body"><figure class="fig">{fig}{cap}</figure><div>{right}</div></div>'
+    else:
+        body = f'<div class="prob-body solo"><div>{right}</div></div>'
+    tip = f'<p class="tip"><b>重點</b>{subs(p["tip"])}</p>' if p.get("tip") else ""
     return (
         f'<article class="prob" id="{p["id"]}" data-id="{p["id"]}">'
-        f'<div class="prob-h"><span class="pno">{int(p["no"]):02d}</span>'
-        f'<div><h3>{p["topic"]}</h3><p>{p["prompt"]}</p></div>'
-        f'<span class="chip">作業{"三" if p["hw"] == 3 else "四"} · {p["tag"]}</span></div>'
-        f'<div class="prob-body"><figure class="fig">{fig}</figure>'
-        f'<div><ol class="qlist">{"".join(qs)}</ol></div></div>'
-        f'{notes}'
-        f'<p class="tip"><b>重點</b>{subs(p["tip"])}</p>'
+        f'<div class="prob-h"><span class="pno">{no_label}</span>'
+        f'<div><h3>{p["topic"]}</h3><p>{p["prompt"]}</p>{en}</div>'
+        f'<span class="chip">作業{hw} · {p["tag"]}</span></div>'
+        + body + notes + tip +
         f'<details class="sol"><summary>計算過程（老師解析）</summary><ol class="steps">{"".join(steps)}</ol></details>'
         f'<div class="prob-foot"><button class="know">標記：我會了</button></div>'
         f'</article>'
@@ -393,15 +493,18 @@ def bank_json():
 
 
 def build():
+    hw2_list = hw2_problems()
+    hw2 = "".join(prob_html(p) for p in hw2_list)
     hw3 = "".join(prob_html(p) for p in data.HW3)
     hw4 = "".join(prob_html(p) for p in data.HW4)
+    total = len(hw2_list) + len(data.PROBLEMS)
     templates = "".join(f'<template id="fig-{p["id"]}">{F.FIGS[p["fig"]]()}</template>' for p in data.PROBLEMS)
     doc = f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>應用電子學（一）· 期末考 · 作業全解</title>
+<title>應用電子學（一）· 期末考 · 作業全解（作業二／三／四）</title>
 <meta name="description" content="逢甲光電二乙 115-1 應用電子學(一) 期末考複習：作業三、作業四 20 大題、67 小題，逐步計算過程、電路圖與模考。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -414,9 +517,9 @@ def build():
 <div class="top"><div class="top-in">
   <span class="brand">應用電子學 <i>（一）</i></span>
   <nav class="nav">
-    <a href="#cheat">速記</a><a href="#scope">範圍</a><a href="#hw3">作業三</a><a href="#hw4">作業四</a><a href="#quiz">模考</a>
+    <a href="#cheat">速記</a><a href="#scope">範圍</a><a href="#hw2">作業二</a><a href="#hw3">作業三</a><a href="#hw4">作業四</a><a href="#quiz">模考</a>
   </nav>
-  <span class="prog">會了 <b id="pcount">0</b>/20</span>
+  <span class="prog">會了 <b id="pcount">0</b>/{total}</span>
   <span class="pbar" id="pbar"></span>
 </div></div>
 
@@ -426,10 +529,10 @@ def build():
   <h1>應用電子學<em>（一）</em></h1>
   <h2>期末考 · 作業全解</h2>
   <div class="rule"></div>
-  <p class="lede">老師說期末大概率從作業出。這裡把第三次、第四次作業的每一大題、每一小題都拆開，
-  電路圖重畫、計算過程照老師解析寫清楚，最後再做一份 10 題的隨機模考。</p>
+  <p class="lede">期末大概率從作業出。這裡把作業二（Ch3–Ch5，10 題）、作業三與作業四（BJT／FET 各 10 大題、67 小題）
+  全部拆開：電路圖重畫、計算過程照老師解析寫清楚，最後再做一份 10 題的隨機模考。</p>
   <div class="metas">
-    <span><b>20</b>大題</span><span><b>67</b>小題</span><span><b>2</b>份作業</span><span><b>10</b>題模考</span>
+    <span><b>30</b>大題</span><span><b>67</b>小題</span><span><b>3</b>份作業</span><span><b>10</b>題模考</span>
   </div>
 </header>
 
@@ -445,18 +548,23 @@ def build():
     {scope_html()}
   </section>
 
+  <section id="hw2">
+    <div class="shead"><span class="no">03</span><h2>作業二 · Ch3／Ch4／Ch5（BJT 直流與小訊號）</h2><span class="en">ASSIGNMENT II</span></div>
+    {hw2}
+  </section>
+
   <section id="hw3">
-    <div class="shead"><span class="no">03</span><h2>作業三 · BJT 偏壓與小訊號</h2><span class="en">ASSIGNMENT III</span></div>
+    <div class="shead"><span class="no">04</span><h2>作業三 · BJT 偏壓與小訊號</h2><span class="en">ASSIGNMENT III</span></div>
     {hw3}
   </section>
 
   <section id="hw4">
-    <div class="shead"><span class="no">04</span><h2>作業四 · FET 偏壓與小訊號</h2><span class="en">ASSIGNMENT IV</span></div>
+    <div class="shead"><span class="no">05</span><h2>作業四 · FET 偏壓與小訊號</h2><span class="en">ASSIGNMENT IV</span></div>
     {hw4}
   </section>
 
   <section id="quiz">
-    <div class="shead"><span class="no">05</span><h2>隨機模考</h2><span class="en">MOCK EXAM</span></div>
+    <div class="shead"><span class="no">06</span><h2>隨機模考</h2><span class="en">MOCK EXAM</span></div>
     <div class="quiz" id="quiz"></div>
   </section>
 
@@ -464,7 +572,7 @@ def build():
 
 <footer><div class="wrap">
   <div class="src">
-    <div><b>資料來源</b>　逢甲大學 iLearn「1151 應用電子學(一)(光電二乙)[2692]」公告與檔案：第三次作業、第四次作業（含老師答案卷）、作業三&amp;四解析影片。作業二全解另見 <a href="https://yuc64.github.io/electronics-assignment-2/">電子學作業 II 全解</a>。</div>
+    <div><b>資料來源</b>　逢甲大學 iLearn「1151 應用電子學(一)(光電二乙)[2692]」公告與檔案：CH2 作業、作業 II（Ch3 P9/P21、Ch4 P3/P7/P13/P19、Ch5 P5/P9/P11/P13）、第三次作業、第四次作業（含老師答案卷）、作業三&amp;四解析影片。作業二題目依 Boylestad《Electronic Devices and Circuit Theory》題號整理。</div>
     <div><b>提醒</b>　本站為個人複習整理，非校方官方解答；少數小題答案卷與解析算法有出入，已在題目下方標示。考試請以老師課堂說明為準。</div>
   </div>
 </div></footer>
@@ -473,7 +581,7 @@ def build():
 
 <script src="assets/katex/katex.min.js"></script>
 <script src="assets/katex/contrib/auto-render.min.js"></script>
-<script>window.__BANK={bank_json()};</script>
+<script>window.__BANK={bank_json()};window.__TOTAL={total};</script>
 <script>{JS}</script>
 </body>
 </html>
