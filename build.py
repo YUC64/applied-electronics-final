@@ -8,6 +8,7 @@ import sys
 
 import data
 import data_extra
+import data_extra_bjt
 import figures as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -212,6 +213,7 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:34px 0 60px;colo
 footer .src{display:grid;gap:6px}
 footer b{color:var(--ink2);font-weight:500}
 .katex{font-size:1.04em}
+.subh{font-family:var(--serif);font-weight:500;font-size:15px;letter-spacing:.14em;color:var(--gold2);margin:34px 0 16px;padding-left:12px;border-left:2px solid var(--gold)}
 .prob-h .en-q{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:12.5px;
   color:var(--mut);line-height:1.6;max-width:62ch}
 .ansbox{margin:14px 0 0;padding:12px 16px;border:1px solid var(--line2);border-radius:3px;
@@ -455,6 +457,7 @@ def prob_html(p):
     else:
         body = f'<div class="prob-body solo"><div>{right}</div></div>'
     tip = f'<p class="tip"><b>重點</b>{subs(p["tip"])}</p>' if p.get("tip") else ""
+    foot = '<div class="prob-foot"><button class="know">標記：我會了</button></div>' if p["hw"] != 2 else "" 
     return (
         f'<article class="prob" id="{p["id"]}" data-id="{p["id"]}">'
         f'<div class="prob-h"><span class="pno">{no_label}</span>'
@@ -462,7 +465,7 @@ def prob_html(p):
         f'<span class="chip">{hw_word} · {p["tag"]}</span></div>'
         + body + notes + tip +
         f'<details class="sol"><summary>計算過程（老師解析）</summary><ol class="steps">{"".join(steps)}</ol></details>'
-        f'<div class="prob-foot"><button class="know">標記：我會了</button></div>'
+        + foot +
         f'</article>'
     )
 
@@ -487,7 +490,7 @@ def scope_html():
 
 def bank_json():
     items = []
-    for p in data.PROBLEMS + data_extra.EXTRA:
+    for p in data.PROBLEMS + data_extra.EXTRA + data_extra_bjt.EXTRA_BJT:
         for q in p["qs"]:
             items.append(dict(pid=p["id"], pno=p["no"],
                               hwlabel=("作業三" if p["hw"] == 3 else "作業四" if p["hw"] == 4 else "加練"),
@@ -500,16 +503,19 @@ def build():
     hw2 = "".join(prob_html(p) for p in hw2_list)
     hw3 = "".join(prob_html(p) for p in data.HW3)
     hw4 = "".join(prob_html(p) for p in data.HW4)
-    extra = "".join(prob_html(p) for p in data_extra.EXTRA)
-    total = len(hw2_list) + len(data.PROBLEMS) + len(data_extra.EXTRA)
+    extra_bjt = "".join(prob_html(p) for p in data_extra_bjt.EXTRA_BJT)
+    extra = (f'<h3 class="subh">A · BJT 6 題（對齊作業三第 1–8 題）</h3>' + extra_bjt +
+             f'<h3 class="subh">B · JFET 10 題（對齊作業三第 9–10 題、作業四）</h3>' +
+             "".join(prob_html(p) for p in data_extra.EXTRA))
+    total = len(data.PROBLEMS) + len(data_extra.EXTRA) + len(data_extra_bjt.EXTRA_BJT)
     templates = "".join(f'<template id="fig-{p["id"]}">{F.FIGS[p["fig"]]()}</template>'
-                        for p in data.PROBLEMS + data_extra.EXTRA if p.get("fig"))
+                        for p in data.PROBLEMS + data_extra.EXTRA + data_extra_bjt.EXTRA_BJT if p.get("fig"))
     doc = f"""<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>應用電子學（一）· 期末考（FET）· 作業全解＋加練</title>
+<title>應用電子學（一）· 期末考 · 作業三／四全解＋加練 16 題</title>
 <meta name="description" content="逢甲光電二乙 115-1 應用電子學(一) 期末考複習：作業三、作業四 20 大題、67 小題，逐步計算過程、電路圖與模考。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -522,7 +528,7 @@ def build():
 <div class="top"><div class="top-in">
   <span class="brand">應用電子學 <i>（一）</i></span>
   <nav class="nav">
-    <a href="#cheat">速記</a><a href="#scope">範圍</a><a href="#hw2">作業二</a><a href="#hw3">作業三</a><a href="#hw4">作業四</a><a href="#extra">加練</a><a href="#quiz">模考</a>
+    <a href="#cheat">速記</a><a href="#scope">範圍</a><a href="#hw3">作業三</a><a href="#hw4">作業四</a><a href="#extra">加練</a><a href="#quiz">模考</a>
   </nav>
   <span class="prog">會了 <b id="pcount">0</b>/{total}</span>
   <span class="pbar" id="pbar"></span>
@@ -534,11 +540,10 @@ def build():
   <h1>應用電子學<em>（一）</em></h1>
   <h2>期末考 · 作業全解</h2>
   <div class="rule"></div>
-  <p class="lede">期末考範圍已確認：FET（JFET）—— 教學大綱第 12–15 週的「FET 概述、FET 直流與交流分析」。
-  站上有作業四 10 大題、作業三的 JFET 兩題，再加照這個範圍自編的加練 10 題；
-  每題都有重畫的電路圖與逐步計算，最後再做一份隨機模考。</p>
+  <p class="lede">期末考只考第三次作業與第四次作業：作業三（BJT 偏壓與小訊號、JFET）＋作業四（FET）共 20 大題、67 小題。
+  站上把每一題拆開重解，再照同樣題型自編 16 題加練（BJT 6、JFET 10），最後做一份隨機模考。</p>
   <div class="metas">
-    <span><b>40</b>大題</span><span><b>97</b>小題</span><span><b>3</b>份作業＋加練</span><span><b>10</b>題模考</span>
+    <span><b>20</b>大題</span><span><b>67</b>小題</span><span><b>16</b>題加練</span><span><b>10</b>題模考</span>
   </div>
 </header>
 
@@ -554,11 +559,6 @@ def build():
     {scope_html()}
   </section>
 
-  <section id="hw2">
-    <div class="shead"><span class="no">03</span><h2>作業二 · Ch3／Ch4／Ch5（BJT 直流與小訊號）</h2><span class="en">ASSIGNMENT II</span></div>
-    {hw2}
-  </section>
-
   <section id="hw3">
     <div class="shead"><span class="no">04</span><h2>作業三 · BJT 偏壓與小訊號</h2><span class="en">ASSIGNMENT III</span></div>
     {hw3}
@@ -570,13 +570,18 @@ def build():
   </section>
 
   <section id="extra">
-    <div class="shead"><span class="no">06</span><h2>加練 · JFET 10 題（期末考範圍自編）</h2><span class="en">EXTRA DRILL</span></div>
+    <div class="shead"><span class="no">06</span><h2>加練 · 期末範圍模擬 16 題（自編）</h2><span class="en">EXTRA DRILL</span></div>
     {extra}
   </section>
 
   <section id="quiz">
     <div class="shead"><span class="no">07</span><h2>隨機模考</h2><span class="en">MOCK EXAM</span></div>
     <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="hw2">
+    <div class="shead"><span class="no">08</span><h2>附錄 · 作業二（期中考範圍，非期末考）</h2><span class="en">APPENDIX</span></div>
+    {hw2}
   </section>
 
 </main>

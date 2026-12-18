@@ -864,6 +864,142 @@ def fig_cg(vdd, rd, rs, badge_lines, vi_label="V<sub>i</sub>"):
     out += badge(230, 160, badge_lines)
     return svg(348, 314, out)
 
+# ====================================================================== 加練（BJT）用（可調參數版）
+def fig_bjt_feedback(vcc, rc, rb, re, badge_lines):
+    """集極回授偏壓（DC）"""
+    out = ""
+    o, b, c, e = npn(180, 190)
+    out += o
+    out += term(191, 26, vcc, 191, 15)
+    out += res_v(191, 26, 112, rc, 200, "start")
+    out += W((191, 112), (191, c[1]))
+    out += node(191, 128)
+    out += T(206, 132, "V<sub>C</sub>", 10.5, "start", ACC)
+    out += res_h(128, 186, 100, rb, 120)
+    out += W((100, 128), (56, 128), (56, 196), (b[0], 196))
+    out += arrow(64, 196, 96, 196, ACC, 1.4, "arr")
+    out += T(80, 186, "I<sub>B</sub>", 9.8, "middle", ACC)
+    out += W(e, (e[0], 222))
+    out += res_v(191, 222, 302, re, 200, "start")
+    out += gnd(191, 312)
+    out += badge(214, 196, badge_lines)
+    return svg(300, 336, out)
+
+
+def fig_bjt_divider(vcc, r1, r2, rc, re, badge_lines):
+    """分壓器偏壓（DC）"""
+    out = ""
+    cx, cy = 186, 194
+    o, b, c, e = npn(cx, cy)
+    out += o
+    out += term(197, 24, vcc, 197, 14)
+    out += W((100, 24), (197, 24))
+    out += node(197, 24)
+    out += res_v(197, 24, 114, rc, 206, "start")
+    out += res_v(100, 24, 114, r1, 91, "end")
+    out += W((197, 114), (197, c[1]))
+    out += W((100, 114), (100, 184))
+    out += node(100, 184)
+    out += W((100, 184), (120, 184), (120, 194), (b[0], 194))
+    out += T(90, 178, "V<sub>B</sub>", 10, "end", ACC)
+    out += res_v(100, 184, 304, r2, 91, "end")
+    out += gnd(100, 304)
+    out += arrow(181, 122, 181, 148, INK, 1.3)
+    out += T(175, 138, "I<sub>C</sub>", 9.6, "end")
+    out += W(e, (e[0], 224))
+    out += res_v(197, 224, 304, re, 206, "start")
+    out += gnd(197, 304)
+    out += badge(218, 176, badge_lines)
+    return svg(330, 330, out)
+
+
+def fig_ce_amp(vcc, rb, rc, re, badge_lines, bypass=False, show_re=True):
+    """射極穩定 CE 放大器（可選 C_E 旁路）"""
+    out = ""
+    cx, cy = 190, 186
+    o, b, c, e = npn(cx, cy)
+    out += o
+    out += term(201, 22, vcc, 201, 12)
+    out += W((86, 22), (201, 22))
+    out += node(201, 22)
+    out += res_v(201, 22, 112, rc, 210, "start")
+    out += res_v(86, 22, 112, rb, 77, "end")
+    out += W((201, 112), (201, c[1]))
+    out += W((86, 112), (86, 186))
+    out += ac_in(186, 22, 44, 86)
+    out += W((86, 186), (b[0], 186))
+    out += node(86, 186)
+    out += node(201, 138)
+    out += W((201, 138), (246, 138))
+    out += cap_h(246, 138, 7, 18)
+    out += W((253, 138), (330, 138))
+    out += term(330, 138, "V<sub>o</sub>", 336, 127, "end")
+    out += arrow(322, 160, 284, 160, ACC, 1.3, "arr")
+    out += T(324, 176, "Z<sub>o</sub>", 9.6, "start", ACC)
+    out += W(e, (201, 218))
+    out += node(201, 218)
+    out += res_v(201, 218, 300, re, 210, "start")
+    out += gnd(201, 300)
+    if bypass:
+        out += W((201, 218), (256, 218))
+        out += cap_v(256, 218, 7, 18)
+        out += T(268, 226, "C<sub>E</sub>", 9.6, "start", MUT)
+        out += W((256, 225), (256, 262))
+        out += gnd(256, 262)
+    out += badge(242, 150, badge_lines)
+    return svg(352, 326, out)
+
+
+def fig_cc_amp(vcc, rb, re, badge_lines):
+    """射極隨耦器（CC）"""
+    out = ""
+    cx, cy = 176, 182
+    o, b, c, e = npn(cx, cy)
+    out += o
+    out += term(187, 22, vcc, 187, 12)
+    out += W((92, 22), (187, 22))
+    out += node(187, 22)
+    out += res_v(92, 22, 118, rb, 83, "end")
+    out += W((187, 22), (187, c[1]))
+    out += W((92, 118), (92, 182))
+    out += ac_in(182, 22, 42, 92)
+    out += W((92, 182), (b[0], 182))
+    out += node(92, 182)
+    out += W(e, (187, 220))
+    out += node(187, 220)
+    out += res_v(187, 220, 302, re, 196, "start")
+    out += gnd(187, 302)
+    out += W((187, 220), (268, 220))
+    out += cap_h(268, 220, 7, 18)
+    out += W((275, 220), (330, 220))
+    out += term(330, 220, "V<sub>o</sub>", 336, 209, "end")
+    out += arrow(322, 242, 282, 242, ACC, 1.3, "arr")
+    out += T(324, 258, "Z<sub>o</sub>", 9.6, "start", ACC)
+    out += badge(214, 150, badge_lines)
+    return svg(350, 320, out)
+
+
+def fig_bjt_fixed(vcc, rb, rc, badge_lines):
+    """固定偏壓 CE（無 R_E）"""
+    out = ""
+    cx, cy = 176, 182
+    o, b, c, e = npn(cx, cy)
+    out += o
+    out += term(187, 22, vcc, 187, 12)
+    out += W((90, 22), (187, 22))
+    out += node(187, 22)
+    out += res_v(187, 22, 116, rc, 196, "start")
+    out += res_v(90, 22, 116, rb, 81, "end")
+    out += W((187, 116), (187, c[1]))
+    out += W((90, 116), (90, cy), (b[0], cy))
+    out += W(e, (e[0], 252))
+    out += gnd(e[0], 252)
+    out += badge(212, 160, badge_lines)
+    return svg(300, 300, out)
+
+
+
+
 
 FIGS = {
     "h3_1": fig_h3_1, "h3_2": fig_h3_2, "h3_3": fig_h3_3, "h3_4": fig_h3_4, "h3_5": fig_h3_5,
@@ -901,3 +1037,14 @@ if __name__ == "__main__":
     html.append("</body>")
     open(os.path.join(os.path.dirname(__file__), "figs", "test.html"), "w", encoding="utf-8").write("".join(html))
     print("wrote figs/test.html")
+
+
+EXTRA_FIGS.update({
+    "bx_1": lambda: fig_bjt_feedback("24 V", "4.7 kΩ", "680 kΩ", "0.68 kΩ", ["β = 150"]),
+    "bx_2": lambda: fig_bjt_divider("18 V", "47 kΩ", "10 kΩ", "2.2 kΩ", "1.2 kΩ", ["β = 120"]),
+    "bx_3": lambda: fig_ce_amp("24 V", "470 kΩ", "2.7 kΩ", "1.5 kΩ", ["β = 150", "r<sub>o</sub> = 50 kΩ"]),
+    "bx_4": lambda: fig_cc_amp("15 V", "220 kΩ", "3.3 kΩ", ["β = 100", "r<sub>o</sub> = 40 kΩ"]),
+    "bx_5": lambda: fig_ce_amp("22 V", "390 kΩ", "2.2 kΩ", "1.5 kΩ", ["β = 120", "r<sub>o</sub> = 25 kΩ"]),
+    "bx_6": lambda: fig_bjt_fixed("12 V", "240 kΩ", "4.7 kΩ", ["β = 100"]),
+})
+FIGS.update(EXTRA_FIGS)
